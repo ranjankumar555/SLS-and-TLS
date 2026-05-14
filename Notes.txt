@@ -1,0 +1,224 @@
+import serial
+import threading
+import time
+from datetime import datetime
+
+
+class ECUInterface:
+
+    def __init__(self, port="COM43", baudrate=1000000):
+        self.port = port
+        self.baudrate = baudrate
+        self.ser = None
+        self.connected = False
+        self.monitor_thread = None
+        self.stop_monitor = False
+
+    # -------------------------------------------------
+    # Connect to ECU
+    # -------------------------------------------------
+    def connect(self):
+
+        while not self.connected:
+            try:
+                print(f"[INFO] Connecting to {self.port}...")
+
+                self.ser = serial.Serial(
+                    port=self.port,
+                    baudrate=self.baudrate,
+                    timeout=1
+                )
+
+                self.connected = True
+
+                print("[INFO] ECU Connected")
+
+            except serial.SerialException:
+                print("[WARN] ECU not available. Retrying in 2 sec...")
+                time.sleep(2)
+
+    # -------------------------------------------------
+    # Auto reconnect if ECU disconnects/reboots
+    # -------------------------------------------------
+    def reconnect(self):
+
+        self.connected = False
+
+        try:
+            if self.ser:
+                self.ser.close()
+        except:
+            pass
+
+        print("[INFO] Attempting reconnect...")
+        self.connect()
+
+    # -------------------------------------------------
+    # Send command to ECU
+    # -------------------------------------------------
+    def send_cmd(self, cmd, expected=None, timeout=5):
+
+        if not self.connected:
+            self.connect()
+
+        try:
+            self.ser.reset_input_buffer()
+
+            full_cmd = cmd + "\n"
+
+            self.ser.write(full_cmd.encode())
+
+            print(f"\n[CMD] {cmd}")
+
+            start_time = time.time()
+
+            response = ""
+
+            while time.time() - start_time < timeout:
+
+                if self.ser.in_waiting:
+                    data = self.ser.read(
+                        self.ser.in_waiting
+                    ).decode(errors="ignore")
+
+                    response += data
+
+                    # Optional expected string check
+                    if expected and expected in response:
+                        return response
+
+                time.sleep(0.1)
+
+            # Timeout Handling
+            raise TimeoutError(
+                f"Timeout waiting for response "
+                f"for command: {cmd}"
+            )
+
+        except (
+            serial.SerialException,
+            OSError
+        ) as e:
+
+            print(f"[ERROR] Serial issue: {e}")
+
+            self.reconnect()
+
+            return None
+
+    # -------------------------------------------------
+    # Continuous log monitoring
+    # -------------------------------------------------
+    def monitor_logs(self):
+
+        print("[INFO] Starting live log monitor...")
+
+        while not self.stop_monitor:
+
+            try:
+
+                if self.ser.in_waiting:
+
+                    line = self.ser.readline().decode(
+                        errors="ignore"
+                    ).strip()
+
+                    if line:
+
+                        timestamp = datetime.now().strftime(
+                            "%H:%M:%S"
+                        )
+
+                        print(f"[{timestamp}] {line}")
+
+                time.sleep(0.05)
+
+            except (
+                serial.SerialException,
+                OSError
+            ) as e:
+
+                print(f"[ERROR] Log monitor lost connection: {e}")
+
+                self.reconnect()
+
+    # -------------------------------------------------
+    # Start monitor thread
+    # -------------------------------------------------
+    def start_monitor(self):
+
+        self.stop_monitor = False
+
+        self.monitor_thread = threading.Thread(
+            target=self.monitor_logs,
+            daemon=True
+        )
+
+        self.monitor_thread.start()
+
+    # -------------------------------------------------
+    # Stop monitor thread
+    # -------------------------------------------------
+    def stop_monitoring(self):
+
+        self.stop_monitor = True
+
+    # -------------------------------------------------
+    # Close serial connection
+    # -------------------------------------------------
+    def close(self):
+
+        self.stop_monitoring()
+
+        if self.ser:
+            self.ser.close()
+
+        print("[INFO] ECU connection closed")
+
+
+# =====================================================
+# Main
+# =====================================================
+
+if __name__ == "__main__":
+
+    ecu = ECUInterface(
+        port="COM43",
+        baudrate=1000000
+    )
+
+    ecu.connect()
+
+    # Start continuous live logs
+    ecu.start_monitor()
+
+    try:
+
+        # Example commands
+        response = ecu.send_cmd(
+            "cat /etc/its.json",
+            timeout=5
+        )
+
+        print("\n[RESPONSE]")
+        print(response)
+
+        response = ecu.send_cmd(
+            "uname -a",
+            timeout=5
+        )
+
+        print("\n[RESPONSE]")
+        print(response)
+
+        # Keep script alive for log monitoring
+        while True:
+            time.sleep(1)
+
+    except KeyboardInterrupt:
+
+        print("\n[INFO] Stopping automation...")
+
+    finally:
+
+        ecu.close()
