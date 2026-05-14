@@ -222,3 +222,94 @@ if __name__ == "__main__":
     finally:
 
         ecu.close()
+
+
+You are an expert Python developer specializing in embedded Linux and automotive ECU automation.
+
+Create a production-quality Python script to communicate with an ECU through UART/Serial COM port.
+
+Requirements:
+
+1. Communication Details
+
+* Protocol: UART / Serial
+* COM Port: COM43
+* Baudrate: 1000000
+* Serial settings:
+
+  * 8 data bits
+  * No parity
+  * 1 stop bit
+  * No flow control
+
+2. Functional Requirements
+   The script must:
+
+* Connect to ECU using pyserial
+* Send Linux shell commands to ECU
+* Read and display ECU responses
+* Support commands like:
+
+  * cat /etc/its.json
+  * uname -a
+  * dmesg
+  * systemctl status
+* Handle multiline responses properly
+
+3. Mandatory Features
+   Implement the following features:
+
+A. Continuous Log Monitoring
+
+* Continuously read UART logs in real time
+* Show logs with timestamps
+* Use background thread for monitoring
+
+B. Auto Reconnect
+
+* Detect ECU reboot/disconnection
+* Automatically reconnect to COM port
+* Retry connection every few seconds
+
+C. Timeout Handling
+
+* Add configurable command timeout
+* Raise exception or error message on timeout
+* Prevent infinite blocking
+
+4. Code Quality
+
+* Use object-oriented design
+* Create reusable ECU interface class
+* Add proper exception handling
+* Add detailed logging messages
+* Keep code modular and production-ready
+* Add comments for all important sections
+
+5. Additional Features
+
+* Save logs into file
+* Add command execution helper method
+* Add graceful shutdown handling
+* Clear input buffer before sending commands
+* Support both single command execution and continuous monitoring
+
+6. Technologies
+
+* Python 3
+* pyserial
+* threading
+* logging
+* datetime
+* time
+
+7. Output Expectations
+   Generate:
+
+* Complete runnable Python script
+* Proper class structure
+* Example usage section
+* Requirements/install commands
+* Clean and readable code formatting
+
+The generated script should resemble a real automotive ECU automation framework used in embedded Linux validation/testing environments.
