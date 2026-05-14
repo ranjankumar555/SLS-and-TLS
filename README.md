@@ -1,10 +1,19 @@
 # SLS-and-TLS - The protocols which secure the Internet.
 
-Reference: https://youtube.com/playlist?list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&si=0EwAxufmVE9Op9h7
-<img width="5450" height="1360" alt="NoteGPT_MindMap_What is SSL   TLS    What is HTTPS    What is an SSL VPN - Practical TLS" src="https://github.com/user-attachments/assets/e3dd4278-2452-4834-a366-fe445c3f4e0b" />
+Reference: 
+
+https://youtube.com/playlist?list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&si=0EwAxufmVE9Op9h7
+
 https://aws.amazon.com/what-is/ssl-certificate/
-Video1: https://www.youtube.com/watch?v=HMoFvRK4HUo&list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&index=1&pp=iAQB
- 
+
+https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/
+
+
+<img width="5450" height="1360" alt="NoteGPT_MindMap_What is SSL   TLS    What is HTTPS    What is an SSL VPN - Practical TLS" src="https://github.com/user-attachments/assets/e3dd4278-2452-4834-a366-fe445c3f4e0b" />
+
+
+
+
 ### Introduction to SSL and TLS  
 - The lesson begins by defining **SSL (Secure Sockets Layer)** and **TLS (Transport Layer Security)** in the context of internet communication.  
 - The internet is visually represented as a cloud but is actually a complex network of **routers** owned and managed by various **ISPs (Internet Service Providers)**.  
@@ -112,6 +121,3 @@ Video1: https://www.youtube.com/watch?v=HMoFvRK4HUo&list=PLIFyRwBY_4bTwRX__Zn4-l
 ---
 
 This summary provides a comprehensive, structured overview of the video content, strictly adhering to the transcript and highlighting all supported concepts and definitions.
-
-Video2: https://www.youtube.com/watch?v=WfR3ZAP96mQ&list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&index=2&pp=iAQB
-
