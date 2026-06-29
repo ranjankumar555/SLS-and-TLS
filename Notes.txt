@@ -360,4 +360,180 @@ The V2X system shall be compliant with ETSI TS 103 574: Intelligent Transport Sy
 The V2X system shall be compliant with ETSI TS 103 613 (LTE-V2X Access Layer): Intelligent Transport Systems (ITS); Access layer specification for Intelligent Transport Systems using LTE Vehicle to everything communication in the 5,9 GHz frequency band v1.1.1 (2018-11)
  
 which EU standard mentions this requirement - EU DSRC nagivation time should not exceed 120ms 
- 
+
+
+
+
+
+You are an expert in ETSI Intelligent Transport Systems (ITS), V2X (ITS-G5/DSRC), and automotive requirements engineering.
+
+I will upload multiple ETSI standards (PDFs). Your task is to perform a comprehensive standards traceability analysis using ONLY the uploaded documents as the authoritative source. Do NOT rely on prior knowledge unless it is explicitly supported by the uploaded PDFs.
+
+==================================================
+OBJECTIVE
+==================================================
+
+Determine whether any uploaded ETSI standard explicitly or implicitly specifies the following requirement:
+
+"EU V2X DSRC navigation time shall not exceed 120 ms."
+
+If the exact wording does not exist, determine whether an equivalent requirement exists using different terminology.
+
+==================================================
+SEARCH TERMS
+==================================================
+
+Search every uploaded PDF for all occurrences (case-insensitive) of the following terms and similar expressions:
+
+120
+120 ms
+100 ms
+latency
+delay
+navigation
+handover
+handoff
+switching
+channel switching
+channel interval
+access delay
+medium access
+MAC delay
+EDCA
+QoS
+timing
+response time
+end-to-end
+packet lifetime
+packet delay
+transmission delay
+CAM interval
+DENM interval
+GeoNetworking
+DCC
+ITS-G5
+DSRC
+CEN DSRC
+performance
+requirement
+shall
+shall not exceed
+maximum delay
+maximum latency
+time budget
+
+Also search for any tables containing timing values.
+
+==================================================
+FOR EACH STANDARD
+==================================================
+
+For every uploaded PDF:
+
+1. Read the complete document.
+
+2. Search for every occurrence of the keywords above.
+
+3. Record every timing-related requirement.
+
+4. Distinguish between:
+
+- Normative requirement ("shall")
+- Recommendation ("should")
+- Informative text
+- Example
+- Note
+
+5. If "120 ms" appears:
+
+- Quote the complete sentence.
+- Provide clause number.
+- Provide page number.
+- Explain the technical meaning.
+- Determine whether it refers to:
+    • navigation
+    • communication latency
+    • CAM
+    • DENM
+    • DCC
+    • MAC
+    • PHY
+    • GeoNetworking
+    • security
+    • radio measurement
+    • something else
+
+==================================================
+TRACEABILITY ANALYSIS
+==================================================
+
+Specifically determine whether the uploaded standards support the requirement:
+
+"EU V2X DSRC navigation time shall not exceed 120 ms."
+
+Classify the result as exactly one of the following:
+
+A.
+Explicitly specified
+
+B.
+Implicitly derived
+
+C.
+Related but different requirement
+
+D.
+Not mentioned anywhere
+
+==================================================
+OUTPUT FORMAT
+==================================================
+
+For every standard produce a table:
+
+| Standard | Keyword Found | Clause | Page | Exact Quote | Interpretation | Relevant to 120 ms Requirement? (Yes/No) |
+
+==================================================
+FINAL SUMMARY TABLE
+==================================================
+
+Prepare one consolidated table.
+
+| Standard | 120 ms Found | Navigation Mentioned | Latency Mentioned | Timing Requirement | Supports Requirement? |
+
+==================================================
+IF REQUIREMENT IS NOT FOUND
+==================================================
+
+If no uploaded standard contains the requirement:
+
+Clearly state:
+
+"There is no normative ETSI requirement in the uploaded standards stating that EU V2X DSRC navigation time shall not exceed 120 ms."
+
+Then explain:
+
+• Which standards are closest
+• Which clauses discuss timing
+• Why someone might mistakenly derive the 120 ms requirement
+• Whether it is likely to be an OEM requirement rather than an ETSI requirement
+
+==================================================
+CONFIDENCE
+==================================================
+
+At the end provide:
+
+1. Confidence level (%)
+2. List of every timing-related clause discovered
+3. List of every occurrence of "120"
+4. Any ambiguity or uncertainty remaining
+
+IMPORTANT:
+
+- Do not guess.
+- Do not infer unsupported conclusions.
+- Every conclusion must be backed by the uploaded PDFs.
+- Whenever possible, include the exact quoted text together with the clause number and page number.
+- If a document is scanned, perform OCR before searching.
+- Read every uploaded PDF completely before producing the final conclusion.
