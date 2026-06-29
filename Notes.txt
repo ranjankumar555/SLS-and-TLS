@@ -313,3 +313,51 @@ C. Timeout Handling
 * Clean and readable code formatting
 
 The generated script should resemble a real automotive ECU automation framework used in embedded Linux validation/testing environments.
+
+
+The following ETSI standards are relevant for the specification of the V2X system profile
+ 
+The V2X system shall be compliant with ETSI EN 302 571, Intelligent Transport Systems (ITS), Radiocommunications equipment operating in the 5 855 MHz to 5 925 MHz frequency band; Harmonized Standard covering the essential requirements of article 3.2 of Directive 2014/53/EU, V2.1.1 (2017-02)
+ 
+The V2X system shall be compliant with ETSI EN 302 636-4-1 Intelligent Transport Systems (ITS); Vehicular Communication; Geonetworking; Part 4 Geographical addressing and forwarding for point-to-point and point-to-multipoint communications; Sub-part 1: Media-Independent Functionality. V1.3.1 (2017-08)
+ 
+The V2X system shall be compliant with ETSI EN 302 636-5-1 , Intelligent Transport Systems (ITS); Vehicular Communications; GeoNetworking; Part 5: Transport Protocols; Sub-part 1: Basic Transport Protocol, V2.1.1 (2017-08)
+ 
+The V2X system shall be compliant with ETSI EN 302 637-2 (CAM): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Part 2: Specification of Cooperative Awareness Basic Service, V1.4.1 (2019-04)
+ 
+The V2X system shall be compliant with ETSI EN 302 637-3 (DENM): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Part 3: Specifications of Decentralized Environmental Notification Basic Service, V1.3.0 (2018-08)
+ 
+The V2X system shall be compliant with ETSI EN 302 663 (ITS-G5): Intelligent Transport Systems (ITS); ITS-G5 Access layer specification for Intelligent Transport Systems operating in the 5 GHz frequency band
+ 
+The V2X system shall be compliant with ETSI EN 302 931 Vehicular Communications; Geographical Area Definition, V1.1.1 (2011-7)
+ 
+The V2X system shall be compliant with ETSI TS 101 539-1: V2X Applications; Part 1: Road Hazard Signalling (RHS) application requirements specification V1.1.1 (2013-08)
+ 
+The V2X system shall be compliant with ETSI TS 102 636-4-2 Vehicular Communications; GeoNetworking; Geographical addressing; Media-dependent functionalities for ITS-G5, V1.1.1 (2013-10)
+ 
+The V2X system shall be compliant with ETSI TS 102 636-7-1: GeoNetworking-MIF v1.1.1 (2019-01)
+ 
+The V2X system shall be compliant with ETSI TS 102 636-7-2: BTP v1.1.1 (2019-01)
+ 
+The V2X system shall be compliant with ETSI TS 102 687: Decentralized Congestion Control, access layer v1.2.1 (2018-04)
+ 
+The V2X system shall be compliant with ETSI TS 102 724, Intelligent Transport Systems (ITS); Harmonized Channel Specifications for Intelligent Transport Systems operating in the 5 GHz frequency band, V1.1.1 (2012-10)
+ 
+The V2X system shall be compliant with ETSI TS 102 792, Intelligent Transport Systems (ITS); Mitigation techniques to avoid interference between European CEN Dedicated Short Range Communication (CEN DSRC) equipment and Intelligent Transport Systems (ITS) operating in the 5 GHz frequency range, V1.2.1 (2015-06)
+ 
+The V2X system shall be compliant with ETSI TS 102 894-2, Intelligent Transport Systems (ITS); Users and applications requirements; Part 2: Applications and facilities layer common data dictionary, V1.3.1 (2018-08)
+ 
+The V2X system shall be compliant with ETSI TS 102 941: Security; Trust and Privacy Management v1.2.1 (2018-05)
+ 
+The V2X system shall be compliant with ETSI TS 103 097, Intelligent Transport Systems (ITS); Security; Security Header and Certificate Formats, V1.3.1 (2017-10)
+ 
+The V2X system shall be compliant with ETSI TS 103 248, Intelligent Transport Systems (ITS); GeoNetworking; Port Numbers for the Basic Transport Protocol (BTP), V1.2.1 (2018-08)
+ 
+The V2X system shall be compliant with ETSI TS 103 301 (Infrastructure Based Services): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Facilities layer protocols and communication requirements for infrastructure services v1.3.1 (2020-02)
+ 
+The V2X system shall be compliant with ETSI TS 103 574: Intelligent Transport Systems (ITS); Congestion Control Mechanisms for the C-V2X PC5 interface; Access layer part v1.1.1 (2018-11)
+ 
+The V2X system shall be compliant with ETSI TS 103 613 (LTE-V2X Access Layer): Intelligent Transport Systems (ITS); Access layer specification for Intelligent Transport Systems using LTE Vehicle to everything communication in the 5,9 GHz frequency band v1.1.1 (2018-11)
+ 
+which EU standard mentions this requirement - EU DSRC nagivation time should not exceed 120ms 
+ 
