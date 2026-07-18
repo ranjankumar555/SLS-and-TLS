@@ -1,539 +1,63 @@
-import serial
-import threading
+import os
+import glob
+import shutil
+import subprocess
 import time
-from datetime import datetime
 
+def get_latest_dlt_temp_file():
+    cache_dir = os.path.expandvars(r"%LOCALAPPDATA%\dlt-viewer\cache\*_dlt-viewer-tmpfile.dlt")
+    files = glob.glob(cache_dir)
+    if not files:
+        raise FileNotFoundError("No active DLT temp file found. Is the DLT Viewer GUI open and logging?")
+    # Return the most recently modified temp file
+    return max(files, key=os.path.getmtime)
 
-class ECUInterface:
-
-    def __init__(self, port="COM43", baudrate=1000000):
-        self.port = port
-        self.baudrate = baudrate
-        self.ser = None
-        self.connected = False
-        self.monitor_thread = None
-        self.stop_monitor = False
-
-    # -------------------------------------------------
-    # Connect to ECU
-    # -------------------------------------------------
-    def connect(self):
-
-        while not self.connected:
-            try:
-                print(f"[INFO] Connecting to {self.port}...")
-
-                self.ser = serial.Serial(
-                    port=self.port,
-                    baudrate=self.baudrate,
-                    timeout=1
-                )
-
-                self.connected = True
-
-                print("[INFO] ECU Connected")
-
-            except serial.SerialException:
-                print("[WARN] ECU not available. Retrying in 2 sec...")
-                time.sleep(2)
-
-    # -------------------------------------------------
-    # Auto reconnect if ECU disconnects/reboots
-    # -------------------------------------------------
-    def reconnect(self):
-
-        self.connected = False
-
-        try:
-            if self.ser:
-                self.ser.close()
-        except:
-            pass
-
-        print("[INFO] Attempting reconnect...")
-        self.connect()
-
-    # -------------------------------------------------
-    # Send command to ECU
-    # -------------------------------------------------
-    def send_cmd(self, cmd, expected=None, timeout=5):
-
-        if not self.connected:
-            self.connect()
-
-        try:
-            self.ser.reset_input_buffer()
-
-            full_cmd = cmd + "\n"
-
-            self.ser.write(full_cmd.encode())
-
-            print(f"\n[CMD] {cmd}")
-
-            start_time = time.time()
-
-            response = ""
-
-            while time.time() - start_time < timeout:
-
-                if self.ser.in_waiting:
-                    data = self.ser.read(
-                        self.ser.in_waiting
-                    ).decode(errors="ignore")
-
-                    response += data
-
-                    # Optional expected string check
-                    if expected and expected in response:
-                        return response
-
-                time.sleep(0.1)
-
-            # Timeout Handling
-            raise TimeoutError(
-                f"Timeout waiting for response "
-                f"for command: {cmd}"
-            )
-
-        except (
-            serial.SerialException,
-            OSError
-        ) as e:
-
-            print(f"[ERROR] Serial issue: {e}")
-
-            self.reconnect()
-
-            return None
-
-    # -------------------------------------------------
-    # Continuous log monitoring
-    # -------------------------------------------------
-    def monitor_logs(self):
-
-        print("[INFO] Starting live log monitor...")
-
-        while not self.stop_monitor:
-
-            try:
-
-                if self.ser.in_waiting:
-
-                    line = self.ser.readline().decode(
-                        errors="ignore"
-                    ).strip()
-
-                    if line:
-
-                        timestamp = datetime.now().strftime(
-                            "%H:%M:%S"
-                        )
-
-                        print(f"[{timestamp}] {line}")
-
-                time.sleep(0.05)
-
-            except (
-                serial.SerialException,
-                OSError
-            ) as e:
-
-                print(f"[ERROR] Log monitor lost connection: {e}")
-
-                self.reconnect()
-
-    # -------------------------------------------------
-    # Start monitor thread
-    # -------------------------------------------------
-    def start_monitor(self):
-
-        self.stop_monitor = False
-
-        self.monitor_thread = threading.Thread(
-            target=self.monitor_logs,
-            daemon=True
-        )
-
-        self.monitor_thread.start()
-
-    # -------------------------------------------------
-    # Stop monitor thread
-    # -------------------------------------------------
-    def stop_monitoring(self):
-
-        self.stop_monitor = True
-
-    # -------------------------------------------------
-    # Close serial connection
-    # -------------------------------------------------
-    def close(self):
-
-        self.stop_monitoring()
-
-        if self.ser:
-            self.ser.close()
-
-        print("[INFO] ECU connection closed")
-
-
-# =====================================================
-# Main
-# =====================================================
-
-if __name__ == "__main__":
-
-    ecu = ECUInterface(
-        port="COM43",
-        baudrate=1000000
-    )
-
-    ecu.connect()
-
-    # Start continuous live logs
-    ecu.start_monitor()
-
+def verify_live_step(step_name, target_string):
     try:
-
-        # Example commands
-        response = ecu.send_cmd(
-            "cat /etc/its.json",
-            timeout=5
-        )
-
-        print("\n[RESPONSE]")
-        print(response)
-
-        response = ecu.send_cmd(
-            "uname -a",
-            timeout=5
-        )
-
-        print("\n[RESPONSE]")
-        print(response)
-
-        # Keep script alive for log monitoring
-        while True:
-            time.sleep(1)
-
-    except KeyboardInterrupt:
-
-        print("\n[INFO] Stopping automation...")
-
-    finally:
-
-        ecu.close()
-
-
-You are an expert Python developer specializing in embedded Linux and automotive ECU automation.
-
-Create a production-quality Python script to communicate with an ECU through UART/Serial COM port.
-
-Requirements:
-
-1. Communication Details
-
-* Protocol: UART / Serial
-* COM Port: COM43
-* Baudrate: 1000000
-* Serial settings:
-
-  * 8 data bits
-  * No parity
-  * 1 stop bit
-  * No flow control
-
-2. Functional Requirements
-   The script must:
-
-* Connect to ECU using pyserial
-* Send Linux shell commands to ECU
-* Read and display ECU responses
-* Support commands like:
-
-  * cat /etc/its.json
-  * uname -a
-  * dmesg
-  * systemctl status
-* Handle multiline responses properly
-
-3. Mandatory Features
-   Implement the following features:
-
-A. Continuous Log Monitoring
-
-* Continuously read UART logs in real time
-* Show logs with timestamps
-* Use background thread for monitoring
-
-B. Auto Reconnect
-
-* Detect ECU reboot/disconnection
-* Automatically reconnect to COM port
-* Retry connection every few seconds
-
-C. Timeout Handling
-
-* Add configurable command timeout
-* Raise exception or error message on timeout
-* Prevent infinite blocking
-
-4. Code Quality
-
-* Use object-oriented design
-* Create reusable ECU interface class
-* Add proper exception handling
-* Add detailed logging messages
-* Keep code modular and production-ready
-* Add comments for all important sections
-
-5. Additional Features
-
-* Save logs into file
-* Add command execution helper method
-* Add graceful shutdown handling
-* Clear input buffer before sending commands
-* Support both single command execution and continuous monitoring
-
-6. Technologies
-
-* Python 3
-* pyserial
-* threading
-* logging
-* datetime
-* time
-
-7. Output Expectations
-   Generate:
-
-* Complete runnable Python script
-* Proper class structure
-* Example usage section
-* Requirements/install commands
-* Clean and readable code formatting
-
-The generated script should resemble a real automotive ECU automation framework used in embedded Linux validation/testing environments.
-
-
-The following ETSI standards are relevant for the specification of the V2X system profile
- 
-The V2X system shall be compliant with ETSI EN 302 571, Intelligent Transport Systems (ITS), Radiocommunications equipment operating in the 5 855 MHz to 5 925 MHz frequency band; Harmonized Standard covering the essential requirements of article 3.2 of Directive 2014/53/EU, V2.1.1 (2017-02)
- 
-The V2X system shall be compliant with ETSI EN 302 636-4-1 Intelligent Transport Systems (ITS); Vehicular Communication; Geonetworking; Part 4 Geographical addressing and forwarding for point-to-point and point-to-multipoint communications; Sub-part 1: Media-Independent Functionality. V1.3.1 (2017-08)
- 
-The V2X system shall be compliant with ETSI EN 302 636-5-1 , Intelligent Transport Systems (ITS); Vehicular Communications; GeoNetworking; Part 5: Transport Protocols; Sub-part 1: Basic Transport Protocol, V2.1.1 (2017-08)
- 
-The V2X system shall be compliant with ETSI EN 302 637-2 (CAM): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Part 2: Specification of Cooperative Awareness Basic Service, V1.4.1 (2019-04)
- 
-The V2X system shall be compliant with ETSI EN 302 637-3 (DENM): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Part 3: Specifications of Decentralized Environmental Notification Basic Service, V1.3.0 (2018-08)
- 
-The V2X system shall be compliant with ETSI EN 302 663 (ITS-G5): Intelligent Transport Systems (ITS); ITS-G5 Access layer specification for Intelligent Transport Systems operating in the 5 GHz frequency band
- 
-The V2X system shall be compliant with ETSI EN 302 931 Vehicular Communications; Geographical Area Definition, V1.1.1 (2011-7)
- 
-The V2X system shall be compliant with ETSI TS 101 539-1: V2X Applications; Part 1: Road Hazard Signalling (RHS) application requirements specification V1.1.1 (2013-08)
- 
-The V2X system shall be compliant with ETSI TS 102 636-4-2 Vehicular Communications; GeoNetworking; Geographical addressing; Media-dependent functionalities for ITS-G5, V1.1.1 (2013-10)
- 
-The V2X system shall be compliant with ETSI TS 102 636-7-1: GeoNetworking-MIF v1.1.1 (2019-01)
- 
-The V2X system shall be compliant with ETSI TS 102 636-7-2: BTP v1.1.1 (2019-01)
- 
-The V2X system shall be compliant with ETSI TS 102 687: Decentralized Congestion Control, access layer v1.2.1 (2018-04)
- 
-The V2X system shall be compliant with ETSI TS 102 724, Intelligent Transport Systems (ITS); Harmonized Channel Specifications for Intelligent Transport Systems operating in the 5 GHz frequency band, V1.1.1 (2012-10)
- 
-The V2X system shall be compliant with ETSI TS 102 792, Intelligent Transport Systems (ITS); Mitigation techniques to avoid interference between European CEN Dedicated Short Range Communication (CEN DSRC) equipment and Intelligent Transport Systems (ITS) operating in the 5 GHz frequency range, V1.2.1 (2015-06)
- 
-The V2X system shall be compliant with ETSI TS 102 894-2, Intelligent Transport Systems (ITS); Users and applications requirements; Part 2: Applications and facilities layer common data dictionary, V1.3.1 (2018-08)
- 
-The V2X system shall be compliant with ETSI TS 102 941: Security; Trust and Privacy Management v1.2.1 (2018-05)
- 
-The V2X system shall be compliant with ETSI TS 103 097, Intelligent Transport Systems (ITS); Security; Security Header and Certificate Formats, V1.3.1 (2017-10)
- 
-The V2X system shall be compliant with ETSI TS 103 248, Intelligent Transport Systems (ITS); GeoNetworking; Port Numbers for the Basic Transport Protocol (BTP), V1.2.1 (2018-08)
- 
-The V2X system shall be compliant with ETSI TS 103 301 (Infrastructure Based Services): Intelligent Transport Systems (ITS); Vehicular Communications; Basic Set of Applications; Facilities layer protocols and communication requirements for infrastructure services v1.3.1 (2020-02)
- 
-The V2X system shall be compliant with ETSI TS 103 574: Intelligent Transport Systems (ITS); Congestion Control Mechanisms for the C-V2X PC5 interface; Access layer part v1.1.1 (2018-11)
- 
-The V2X system shall be compliant with ETSI TS 103 613 (LTE-V2X Access Layer): Intelligent Transport Systems (ITS); Access layer specification for Intelligent Transport Systems using LTE Vehicle to everything communication in the 5,9 GHz frequency band v1.1.1 (2018-11)
- 
-which EU standard mentions this requirement - EU DSRC nagivation time should not exceed 120ms 
-
-
-
-
-
-You are an expert in ETSI Intelligent Transport Systems (ITS), V2X (ITS-G5/DSRC), and automotive requirements engineering.
-
-I will upload multiple ETSI standards (PDFs). Your task is to perform a comprehensive standards traceability analysis using ONLY the uploaded documents as the authoritative source. Do NOT rely on prior knowledge unless it is explicitly supported by the uploaded PDFs.
-
-==================================================
-OBJECTIVE
-==================================================
-
-Determine whether any uploaded ETSI standard explicitly or implicitly specifies the following requirement:
-
-"EU V2X DSRC navigation time shall not exceed 120 ms."
-
-If the exact wording does not exist, determine whether an equivalent requirement exists using different terminology.
-
-==================================================
-SEARCH TERMS
-==================================================
-
-Search every uploaded PDF for all occurrences (case-insensitive) of the following terms and similar expressions:
-
-120
-120 ms
-100 ms
-latency
-delay
-navigation
-handover
-handoff
-switching
-channel switching
-channel interval
-access delay
-medium access
-MAC delay
-EDCA
-QoS
-timing
-response time
-end-to-end
-packet lifetime
-packet delay
-transmission delay
-CAM interval
-DENM interval
-GeoNetworking
-DCC
-ITS-G5
-DSRC
-CEN DSRC
-performance
-requirement
-shall
-shall not exceed
-maximum delay
-maximum latency
-time budget
-
-Also search for any tables containing timing values.
-
-==================================================
-FOR EACH STANDARD
-==================================================
-
-For every uploaded PDF:
-
-1. Read the complete document.
-
-2. Search for every occurrence of the keywords above.
-
-3. Record every timing-related requirement.
-
-4. Distinguish between:
-
-- Normative requirement ("shall")
-- Recommendation ("should")
-- Informative text
-- Example
-- Note
-
-5. If "120 ms" appears:
-
-- Quote the complete sentence.
-- Provide clause number.
-- Provide page number.
-- Explain the technical meaning.
-- Determine whether it refers to:
-    • navigation
-    • communication latency
-    • CAM
-    • DENM
-    • DCC
-    • MAC
-    • PHY
-    • GeoNetworking
-    • security
-    • radio measurement
-    • something else
-
-==================================================
-TRACEABILITY ANALYSIS
-==================================================
-
-Specifically determine whether the uploaded standards support the requirement:
-
-"EU V2X DSRC navigation time shall not exceed 120 ms."
-
-Classify the result as exactly one of the following:
-
-A.
-Explicitly specified
-
-B.
-Implicitly derived
-
-C.
-Related but different requirement
-
-D.
-Not mentioned anywhere
-
-==================================================
-OUTPUT FORMAT
-==================================================
-
-For every standard produce a table:
-
-| Standard | Keyword Found | Clause | Page | Exact Quote | Interpretation | Relevant to 120 ms Requirement? (Yes/No) |
-
-==================================================
-FINAL SUMMARY TABLE
-==================================================
-
-Prepare one consolidated table.
-
-| Standard | 120 ms Found | Navigation Mentioned | Latency Mentioned | Timing Requirement | Supports Requirement? |
-
-==================================================
-IF REQUIREMENT IS NOT FOUND
-==================================================
-
-If no uploaded standard contains the requirement:
-
-Clearly state:
-
-"There is no normative ETSI requirement in the uploaded standards stating that EU V2X DSRC navigation time shall not exceed 120 ms."
-
-Then explain:
-
-• Which standards are closest
-• Which clauses discuss timing
-• Why someone might mistakenly derive the 120 ms requirement
-• Whether it is likely to be an OEM requirement rather than an ETSI requirement
-
-==================================================
-CONFIDENCE
-==================================================
-
-At the end provide:
-
-1. Confidence level (%)
-2. List of every timing-related clause discovered
-3. List of every occurrence of "120"
-4. Any ambiguity or uncertainty remaining
-
-IMPORTANT:
-
-- Do not guess.
-- Do not infer unsupported conclusions.
-- Every conclusion must be backed by the uploaded PDFs.
-- Whenever possible, include the exact quoted text together with the clause number and page number.
-- If a document is scanned, perform OCR before searching.
-- Read every uploaded PDF completely before producing the final conclusion.
+        live_temp_path = get_latest_dlt_temp_file()
+        print(f"[INFO] Monitoring cache source: {os.path.basename(live_temp_path)}")
+        
+        # Define paths for our isolated workspace
+        workspace_dir = r"C:\Users\HP\Desktop\TestWorkspace"
+        os.makedirs(workspace_dir, exist_ok=True)
+        
+        isolated_dlt = os.path.join(workspace_dir, f"snapshot_{step_name}.dlt")
+        extracted_txt = os.path.join(workspace_dir, f"result_{step_name}.txt")
+
+        # Bypass Windows File Lock: Copy file by reading the raw bytes in shared-read mode
+        with open(live_temp_path, "rb") as src:
+            with open(isolated_dlt, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+
+        # Convert the isolated snapshot file to plain text using headless dlt-viewer
+        dlt_viewer_cli = r"C:\Program Files\dlt-viewer\dlt-viewer.exe" # Adjust to your actual path
+        convert_cmd = f'"{dlt_viewer_cli}" -s -t -c "{extracted_txt}" "{isolated_dlt}"'
+        subprocess.run(convert_cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        # Verify the target assertion text within the extracted text document
+        if os.path.exists(extracted_txt):
+            with open(extracted_txt, "r", encoding="utf-8", errors="ignore") as log_file:
+                content = log_file.read()
+                if target_string in content:
+                    print(f"[SUCCESS] Step '{step_name}' Verified! Found token: '{target_string}'")
+                    return True
+                    
+        print(f"[FAIL] Target string '{target_string}' not hit yet.")
+        return False
+        
+    except Exception as e:
+        print(f"[ERROR] Shared-read snapshot failed: {e}")
+        return False
+
+# --- Continuous Flow Test Pipeline Example ---
+print("--- Launching Live Flow Verification Loop ---")
+
+# Step 1 Validation
+print("\n[Executing Test Case 1...]")
+time.sleep(5)  # Let the test run; data appends into the temp file in the background
+verify_live_step("Initialization", "ECU_STATE_INIT_DONE")
+
+# Step 2 Validation (Flow is completely unbroken)
+print("\n[Executing Test Case 2...]")
+time.sleep(5)  # Let next data append seamlessly
+verify_live_step("Authentication", "SECURE_GATEWAY_AUTH_PASSED")
